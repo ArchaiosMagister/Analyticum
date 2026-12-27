@@ -37,7 +37,7 @@ for l in ['latino','griego']:
  rows.push(a.sort((x,y)=>Number(y.lid===h?.lid)-Number(x.lid===h?.lid)).map(e=>e.gr||e.lemme))}
  w.terminate();return rows}""",[l,t.split()])
   print(t,baseline[t])
-json.dump(baseline,open('/tmp/base.json','w'))
+
 from pathlib import Path
 if os.getenv('LOCAL'):
  def local(route):
@@ -50,6 +50,7 @@ def key(w):
  value=unicodedata.normalize("NFC",w.lower()).replace("j","i").replace("v","u")
  return "a" if value=="ab" else value
 totals=[0]*5
+by_language={l:[0]*5 for l,_,_ in cases}
 for l,t,g in cases:
  page.click('#la' if l=='latino' else '#grc')
  page.click('#paste')
@@ -67,6 +68,9 @@ for l,t,g in cases:
   a,b0=[list(map(key,x)) for x in [a,b0]]
   hits=[1,key(lemma) in a[:1],key(lemma) in b0[:1],key(lemma) in a,key(lemma) in b0]
   if not all(hits): print(w,lemma,hits)
+  by_language[l]=[x+y for x,y in zip(by_language[l],hits)]
   totals=[x+y for x,y in zip(totals,hits)]
  print(totals)
+print(by_language)
 b.close()
+p.stop()
