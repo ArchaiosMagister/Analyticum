@@ -1,3 +1,4 @@
+import {catalogFor,openEdition,savedBooks} from './perseus.js'
 import {ligatures,selectedParts,completeHint} from './display.js'
 import library from './library.js'
 import {compact} from './readings.js'
@@ -36,6 +37,7 @@ function display(next,reset=false){
  $('#source b').textContent=item.book?'Biblioteca':'Texto de ejemplo'
  $('#source span').innerHTML=latin?'César, <i>De bello Gallico</i> I, 1':'Homero, <i>Odisea</i> I, 1-10'
  if(item.book)$('#source span').textContent=item.title
+ navigation(item)
  const doc=$('#doc')
  doc.lang=lang
  doc.replaceChildren()
@@ -70,6 +72,8 @@ function show(title,card=false){
  modal.scrollTop=0
 }
 function close(){
+ download?.abort()
+ download=null
  modal.close()
  request++
  active?.classList.remove('active')
@@ -202,8 +206,49 @@ $('#file').onchange=async e=>{
  try{const text=await read(file);if(id===request)replace(text,file.name)}
  catch{if(id===request)show('No se pudo leer el archivo. Comprueba el formato y que contenga texto seleccionable.')}
 }
-$('#library').onclick=()=>{
+const filters={la:{},grc:{}}
+const fold=s=>s.normalize('NFD').replace(/\p{M}/gu,'').toLowerCase().replaceAll('æ','ae').replaceAll('œ','oe')
+const sortES=(a,b)=>a.localeCompare(b,'es')
+const pagesByLanguage={}
+let download
+function goToPart(index,restore=false){
+ const item=state[lang],pages=pagesByLanguage[lang]
+ if(!pages?.[index])return
+ item.part=index
+ item.text=pages[index].text
+ const scroll=item.scroll
+ display(lang,true)
+ if(restore)reader.scrollTop=scroll||0
+}
+$('#prev').onclick=()=>goToPart(state[lang].part-1)
+$('#next').onclick=()=>goToPart(state[lang].part+1)
+$('#parts').onchange=e=>goToPart(+e.target.value)
+function navigation(item){
+ const pages=item.work?pagesByLanguage[lang]:null
+ $('#pager').hidden=!pages||pages.length<2
+ $('#edition').hidden=!item.work
+ if(!item.work)return
+ const link=element('a','Perseus Digital Library · Edición y licencia (XML)')
+ link.href=item.url
+ link.target='_blank'
+ link.rel='noopener'
+ $('#edition').replaceChildren(link,element('small',item.credit||''))
+ if(!pages)return
+ const select=$('#parts')
+ select.replaceChildren(...pages.map(({label},i)=>new Option((i+1)+'/'+pages.length+' · '+label,i)))
+ select.value=item.part
+ $('#prev').disabled=item.part===0
+ $('#next').disabled=item.part===pages.length-1
+}
+$('#library').onclick=async()=>{
  show(lang==='la'?'Biblioteca latina':'Biblioteca griega')
+ const id=request,filter=filters[lang]
+ panel.innerHTML=`<div class="filters"><input type="search" aria-label="Buscar autor u obra" placeholder="Autor u obra…"><select aria-label="Género"><option value="">Todos los géneros</option></select></div>
+ <small id="matches" role="status">Cargando catálogo…</small>
+ <div id="authors"></div>
+ <details id="extracts"><summary>Fragmentos de ejemplo</summary></details>
+ <small>Catálogo de Genuensis · Textos de Perseus Digital Library (Tufts University). Cada obra se descarga al abrirla y se guarda en este dispositivo si hay espacio.</small>`
+ const q=$('.filters input'),genre=$('.filters select'),list=$('#authors'),count=$('#matches')
  for(const [author,title,text] of library[lang]){
   const button=action('',()=>{
    state[lang]={title:author+' · '+title,text:text.normalize('NFC'),book:true}
@@ -212,8 +257,69 @@ $('#library').onclick=()=>{
   })
   button.className='book'
   button.append(element('b',author),element('span',title))
-  panel.append(button)
+  $('#extracts').append(button)
  }
+ try{
+  const [catalog,saved]=await Promise.all([catalogFor(lang),savedBooks()])
+  if(id!==request)return
+  const entries=catalog.obras.map(row=>({row,key:fold(row.slice(2,6).join(' '))}))
+  for(const name of [...new Set(catalog.obras.map(row=>row[4]))].sort(sortES))genre.add(new Option(name,name))
+  q.value=filter.q||''
+  genre.value=filter.genre||''
+  function render(){
+   filter.q=q.value
+   filter.genre=genre.value
+   const words=fold(q.value.trim()).split(/\s+/u)
+   const groups=new Map()
+   let total=0
+   for(const {row,key} of entries){
+    if(genre.value&&row[4]!==genre.value||!words.every(w=>key.includes(w)))continue
+    if(!groups.has(row[2]))groups.set(row[2],[])
+    groups.get(row[2]).push(row)
+    total++
+   }
+   count.textContent=total?total+' obras · '+groups.size+' autores':'Sin coincidencias. Prueba otro título o género.'
+   list.replaceChildren()
+   for(const author of [...groups.keys()].sort(sortES)){
+    const rows=groups.get(author),group=document.createElement('details')
+    group.className='author'
+    const summary=element('summary',author)
+    summary.append(element('small',rows.length+' '+(rows.length===1?'obra':'obras')))
+    group.append(summary)
+    group.open=groups.size<=3||!!q.value.trim()
+    for(const row of rows.sort((a,b)=>sortES(a[3],b[3]))){
+     const button=action('',async()=>{
+      if(download)return
+      const ctrl=download=new AbortController()
+      if(button.nextElementSibling?.classList.contains('failure'))button.nextElementSibling.remove()
+      button.disabled=true
+      const info=element('small','Descargando…')
+      button.after(info)
+      try{
+       const pages=await openEdition(catalog,row,ctrl.signal)
+       if(id!==request)return
+       pagesByLanguage[lang]=pages
+       state[lang]={work:row[0],url:catalog.raw+row[1],credit:row[6],title:author+' · '+row[3],book:true}
+       close()
+       goToPart(0)
+      }catch(err){
+       info.textContent=err.message
+       button.disabled=false
+       info.className='failure'
+      }finally{if(download===ctrl)download=null}
+     })
+     button.className='work'
+     button.dataset.id=row[0]
+     button.title=row[6]||row[3]
+     button.append(element('b',row[3]),element('small',[row[4],row[5]&&fold(row[5])!==fold(row[3])?row[5]:'',saved.has(catalog.raw+row[1])?'✓ Guardada':''].filter(Boolean).join(' · ')))
+     group.append(button)
+    }
+    list.append(group)
+   }
+  }
+  q.oninput=genre.onchange=render
+  render()
+ }catch{count.textContent='No se pudo cargar el catálogo. Cierra y vuelve a abrir la biblioteca.'}
 }
 function theme(value){
  document.body.classList.toggle('dark',value!=='light')
@@ -253,6 +359,17 @@ try{
  sessionStorage.removeItem(resumeKey)
 }catch{}
 display(initial)
+for(const code of ['la','grc']){
+ const item=state[code]
+ if(!item.work)continue
+ catalogFor(code).then(async catalog=>{
+  const row=catalog.obras.find(r=>r[0]===item.work)
+  const pages=await openEdition(catalog,row,new AbortController().signal)
+  if(state[code]!==item)return
+  pagesByLanguage[code]=pages
+  if(lang===code)navigation(item)
+ }).catch(()=>status('Abre de nuevo la obra para recuperar el índice.','#ba4337'))
+}
 $('#refresh').onclick=async e=>{
  const button=e.currentTarget
  button.disabled=true

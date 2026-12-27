@@ -22,9 +22,11 @@
 <input hidden id="file" type="file" accept=".txt,.pdf,.epub,.docx,.html,.htm,.xhtml">
 </section></header>
 <footer><span id="status" role="status">Cargando LexiconClassicum…</span><span id="count"></span><button id="refresh" title="Actualizar la web y el motor" aria-label="Actualizar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 5V11H14M20 11A8 8 0 1 0 19 16"/></svg><span>Actualizar</span></button></footer>
+<div id="pager" hidden><button id="prev" aria-label="Parte anterior">‹</button><select id="parts" aria-label="Índice de la obra"></select><button id="next" aria-label="Parte siguiente">›</button></div>
 <main><article>
 <div id="source"><b>Texto de ejemplo</b> <span></span></div>
 <div id="doc"></div>
+<div id="edition" hidden></div>
 <aside>Toca una palabra para consultar su lema, análisis y significado. En <b>Biblioteca</b> encontrarás más textos clásicos. Usa <b>Pegar</b> para introducir tu texto o <b>Abrir</b> para leer un archivo PDF, ePub, Word, HTML o TXT.</aside>
 </article></main>
 <dialog><button id="close" aria-label="Cerrar">×</button><h2></h2><div id="body"></div></dialog>

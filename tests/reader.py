@@ -25,6 +25,7 @@ assert page.evaluate('getComputedStyle(document.body).backgroundColor')=='rgb(0,
 for code in ['grc','la']:
  page.click('#'+code)
  page.click('#library')
+ page.click('#extracts summary')
  assert page.locator('.book').count()==6
  page.locator('.book').nth(1).click()
  print(page.inner_text('#title'))

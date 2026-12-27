@@ -28,7 +28,11 @@ Para comprobar importaciones y cambio de idioma, ejecutar `python tests/files.py
 
 ## Biblioteca y lecturas agrupadas
 
-El botón de libro abre seis fragmentos por idioma, incluidos los ejemplos iniciales. En Ajustes se elige entre claro, oscuro y OLED con fondo negro puro. Las fichas agrupan casos si comparten los mismos géneros, número y demás rasgos. Al desplegar «Ver las lecturas» se recuperan los análisis individuales.
+El botón de libro abre los catálogos de Genuensis. Incluye las [347 entradas latinas de 54 autores](https://github.com/genuensis/lector-latino/blob/6e3a05c55dfd0514d1bd507a246172f103b49e92/biblioteca.json) y las [772 griegas de 91 autores](https://github.com/genuensis/lector-griego/blob/e3ca505b0e028af68a800673f5dc4565b0b05104/biblioteca.json). La búsqueda incluye autor, título español y título original. Los doce fragmentos anteriores siguen en «Fragmentos de ejemplo».
+
+Los textos se descargan bajo demanda desde [PerseusDL, colección latina](https://github.com/PerseusDL/canonical-latinLit) y [colección griega](https://github.com/PerseusDL/canonical-greekLit), de Tufts University. Se conservan las versiones, créditos y rutas del catálogo. La edición y sus condiciones se pueden consultar en el enlace XML de cada obra. El lector extrae el cuerpo del texto sin el aparato crítico, normaliza espacios y lo divide en partes navegables. Las obras abiertas se guardan en la caché del navegador cuando está disponible. Las entradas incluyen fragmentos y ediciones distintas según Perseus. Para probar ambos catálogos, ejecutar `python tests/catalog.py`.
+
+En Ajustes se elige entre claro, oscuro y OLED con fondo negro puro. Las fichas agrupan casos si comparten los mismos géneros, número y demás rasgos. Al desplegar «Ver las lecturas» se recuperan los análisis individuales.
 
 Para medir cobertura, `python tests/coverage.py` consulta las 382 palabras latinas y las 278 griegas, incluidas las repeticiones. Muestra las formas sin entrada y las que carecen de líneas de análisis. El ensayo inicial dejó sin analizar *adspirate* de Ovidio. Se incorporó la consulta de la grafía *aspirate* en LexiconClassicum. La revisión manual también detectó el plural elidido *ἄλγε᾽* de la Ilíada. Tener análisis no garantiza que sea el correcto en contexto.
 

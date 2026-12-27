@@ -65,3 +65,21 @@ header img{margin-right:-5px}
 @keyframes rotate{to{transform:rotate(360deg)}}
 @media(max-width:540px){#refresh span{display:none}footer{gap:6px;font-size:12px}}
 @media(max-width:360px){header img{width:21px;height:21px}strong{font-size:14px;letter-spacing:.1em}}
+dialog:has(#authors){width:min(660px,96vw)}
+.filters{display:flex;gap:8px;clear:both;padding-top:8px}
+.filters input,.filters select{flex:1;min-width:0}
+select{font:inherit;color:inherit;background:var(--card);border:1px solid var(--line);border-radius:8px;padding:6px;max-width:100%}
+#matches{margin:10px 0}
+#authors{max-height:47dvh;overflow:auto;overscroll-behavior:contain}
+.author{padding:7px 4px}
+.author summary{font-size:19px}
+.work{display:block;width:100%;text-align:left;padding:8px 10px;white-space:normal;margin-top:6px}
+.work small{margin:2px 0}
+#extracts{margin-top:8px}
+#extracts summary{font:15px system-ui}
+#pager:not([hidden]){display:flex;justify-content:center;align-items:center;gap:6px;padding:5px 12px;border-bottom:1px solid var(--line)}
+#parts{min-width:0;max-width:70vw}
+button:disabled{opacity:.55;cursor:default}
+#edition{font:14px/1.5 system-ui;color:var(--sub)}
+#edition a{color:var(--accent)}
+@media(max-width:480px){.filters{flex-direction:column}.filters select{flex:auto}}
