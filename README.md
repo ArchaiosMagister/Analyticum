@@ -33,3 +33,15 @@ El botón de libro abre seis fragmentos por idioma, incluidos los ejemplos inici
 Para medir cobertura, `python tests/coverage.py` consulta las 382 palabras latinas y las 278 griegas, incluidas las repeticiones. Muestra las formas sin entrada y las que carecen de líneas de análisis. El ensayo inicial dejó sin analizar *adspirate* de Ovidio. Se incorporó la consulta de la grafía *aspirate* en LexiconClassicum. La revisión manual también detectó el plural elidido *ἄλγε᾽* de la Ilíada. Tener análisis no garantiza que sea el correcto en contexto.
 
 Con `node --test tests/readings.test.mjs` se comprueba la agrupación y con `python tests/reader.py` se prueban la biblioteca, el tema OLED y las fichas de *institutis* y *oppidum*.
+
+## Sugerencias y ligaduras
+
+La ficha subraya el lema y destaca los rasgos elegidos dentro de cada línea. «Lectura sugerida» incluye las reglas contextuales y las estimaciones del motor. «Estimación orientativa» identifica una propuesta de caso del perfil menos conservador para el mismo lema. Cuando solo se distingue el lema, la ficha lo indica. La primera opción léxica se distingue de una decisión contextual. No se asignan porcentajes ficticios.
+
+El lector presenta *æ* y *œ* en el texto latino y en los enunciados de las fichas. Se conservan las posiciones originales. Las excepciones de hiato son heurísticas, y una diéresis explícita evita la unión.
+
+## Ensayo de cobertura ampliado
+
+Ejecutar `python tests/perseus.py` con Playwright, Chromium y curl. Se descargan los conjuntos públicos de [UD Latin Perseus](https://github.com/UniversalDependencies/UD_Latin-Perseus) y [UD Ancient Greek Perseus](https://github.com/UniversalDependencies/UD_Ancient_Greek-Perseus). Se estudian las primeras 350 palabras alfabéticas por documento de las particiones indicadas, con repeticiones. Las columnas muestran la partición, el documento, el total, las apariciones sin lectura, las coincidencias de lema entre todas las lecturas y los casos sin lectura. La tokenización es la del corpus. Los criterios de lematización difieren, especialmente en compuestos griegos.
+
+La medición inicial dejó 19 apariciones sin lectura de 3.500. Se usaron los fallos para ampliar el motor, por lo que repetir el ensayo mide la cobertura sobre la muestra de ajuste. No equivale a acertar el análisis contextual ni constituye una evaluación independiente.

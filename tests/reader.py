@@ -38,5 +38,18 @@ for w in ['institutis','oppidum']:
  assert ('dat. / abl., m. / f. / n., plural' if w=='institutis' else 'nom. / voc. / ac., neutro, singular') in page.inner_text('#body')
  page.locator('.full summary').first.click()
  page.click('#close')
+page.click('#paste')
+page.fill('textarea','Caesar ab oris ad urbem venit. Poeta moenia.')
+page.click('#body button')
+assert page.inner_text('#doc')=='Cæsar ab oris ad urbem venit. Poeta mœnia.'
+for word,expected in [('Cæsar','Cæsar'),('oris','abl.'),('urbem','acusativo')]:
+ page.get_by_text(word,exact=True).first.click()
+ page.wait_for_selector('details[data-lemma]',timeout=120000)
+ if word=='Cæsar':
+  assert expected in page.inner_text('#body')
+ else:
+  assert expected in page.locator('details[open]>div>b').all_text_contents()
+  assert 'underline' in page.locator('.chosen').first.evaluate('el=>getComputedStyle(el).textDecoration')
+ page.click('#close')
 b.close()
 p.stop()

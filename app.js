@@ -1,3 +1,4 @@
+import {ligatures,selectedParts} from './display.js'
 import library from './library.js'
 import {compact} from './readings.js'
 const samples={la:library.la[0][2],grc:library.grc[0][2]}
@@ -8,6 +9,16 @@ const element=(tag,text)=>Object.assign(document.createElement(tag),{textContent
 const action=(text,onclick)=>Object.assign(element('button',text),{onclick})
 const state={la:{},grc:{}}
 let lang,active,request=0,tokens,cache
+const spelling=text=>lang==='la'?ligatures(text):text
+function reading(text,hint){
+ const div=document.createElement('div')
+ const parts=selectedParts(text,hint)
+ for(const part of text.split(/(, | \/ | · )/u)){
+  const value=spelling(part)
+  div.append(parts.includes(part)?element('b',value):value)
+ }
+ return div
+}
 function status(msg,color){
  $('#status').textContent=msg
  $('#status').style.setProperty('--dot',color)
@@ -36,7 +47,7 @@ function display(next,reset=false){
   const p=document.createElement('p')
   let pos=0
   for(const m of part.matchAll(latin?/[\p{Script=Latin}][\p{Script=Latin}\p{M}]*/gu:/[\p{Script=Greek}][\p{Script=Greek}\p{M}]*[’ʼ']?/gu)){
-   const w=m[0],s=offset+m.index,span=element('span',w)
+   const w=m[0],s=offset+m.index,span=element('span',spelling(w))
    span.dataset.i=tokens.length
    tokens.push({w,s,e:s+w.length})
    p.append(part.slice(pos,m.index),span)
@@ -84,7 +95,7 @@ async function lookup(word,result){
  panel.textContent='Consultando LexiconClassicum…'
  place()
  try{
-  const {entries,errors}=await result
+  const {entries,errors,hint}=await result
   if(id!==request)return
   panel.replaceChildren()
   if(errors.length)panel.append(element('small','Consulta parcial · '+errors.join(', ')))
@@ -93,16 +104,25 @@ async function lookup(word,result){
    const d=document.createElement('details')
    d.open=i===0
    d.dataset.lemma=c.lemma
-   d.append(element('summary',c.head||c.lemma))
+   const chosen=hint?.lid===c.lid?hint:null
+   const head=element('summary',spelling(c.head||c.lemma))
+   if(chosen){
+    head.className='chosen'
+    head.append(element('small',chosen.tentative?'Estimación orientativa':chosen.morpho||chosen.case||chosen.evidence?.case?'Lectura sugerida':'Lema sugerido'))
+   }else if(!hint&&i===0&&entries.length>1){
+    head.className='chosen'
+    head.append(element('small','Primera opción léxica'))
+   }
+   d.append(head)
    if(c.meaning)d.append(element('p',c.meaning+(c.provisional?' (provisional)':'')))
    if(c.lexicalNote)d.append(element("small",c.lexicalNote))
    const summaries=compact(c.lines)
-   for(const text of summaries)d.append(element('div',text))
+   for(const text of summaries)d.append(reading(text,chosen))
    if(summaries.length<c.lines.length){
     const full=document.createElement('details')
     full.className='full'
     full.append(element('summary','Ver las '+c.lines.length+' lecturas'))
-    for(const line of c.lines)full.append(element('div',line.text))
+    for(const line of c.lines)full.append(reading(line.text,chosen))
     d.append(full)
    }
    d.append(element('small',c.source))
@@ -124,7 +144,7 @@ $('#doc').onclick=e=>{
  active=e.target
  active.classList.add('active')
  const i=+active.dataset.i,text=state[lang].text||samples[lang]
- show(tokens[i].w,true)
+ show(spelling(tokens[i].w),true)
  const start=Math.floor(i/80)*80,map=cache
  if(!map.has(start))map.set(start,analyze(tokens.slice(start,start+80),text,lang).catch(err=>{map.delete(start);throw err}))
  lookup(tokens[i].w,map.get(start).then(rows=>rows[i-start]))
@@ -136,7 +156,7 @@ $('#search').onclick=()=>{
  $('form').onsubmit=e=>{
   e.preventDefault()
   const w=$('input[type=search]').value.trim()
-  show(w)
+  show(spelling(w))
   lookup(w,analyze([{w,s:0,e:w.length}],w,lang).then(r=>r[0]))
  }
 }
@@ -144,7 +164,7 @@ $('#vocab').onclick=()=>{
  show('Mi vocabulario')
  const list=Object.entries(vocab())
  if(!list.length)panel.textContent='Guarda palabras desde su ficha de análisis.'
- for(const [k,v] of list)panel.append(element('h3',k),element('p',v))
+ for(const [k,v] of list)panel.append(element('h3',spelling(k)),element('p',v))
  if(list.length)panel.append(action('Descargar TXT',()=>{
   const a=document.createElement('a')
   a.href=URL.createObjectURL(new Blob([list.map(x=>x.join('\t')).join('\n')]))

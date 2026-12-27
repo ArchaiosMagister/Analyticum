@@ -54,3 +54,6 @@ body.oled{--paper:#000;--card:#000;--ink:#eee;--sub:#bcbcbc;--chip:#141414;--lin
 @media(max-width:1110px){#library span{display:none}}
 @media(min-width:941px) and (max-width:1010px){#search span{display:none}}
 @media(max-width:390px){section button{padding-inline:4px;min-width:28px}section{gap:2px}}
+#doc,dialog{font-variant-ligatures:common-ligatures contextual}
+.chosen,details div b{font-weight:700;text-decoration:underline;text-decoration-color:var(--accent);text-decoration-thickness:2px;text-underline-offset:3px}
+.chosen small,summary small{display:inline-block;font:12px system-ui;margin:0 6px;padding:3px 7px;background:var(--chip);border-radius:8px;color:var(--accent)}
