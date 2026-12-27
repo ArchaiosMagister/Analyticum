@@ -1,0 +1,44 @@
+@font-face{font-family:Gentium;src:url(lib/GentiumPlus-Regular.ttf)}
+*{box-sizing:border-box}
+body{--paper:#f5f6f2;--ink:#1c2321;--sub:#5d6662;--line:#d9ddd5;--card:white;--chip:#e8ebe4;--green:#226a50;--blue:#2c5a86;--accent:var(--green);margin:0;background:var(--paper);color:var(--ink);font:15px system-ui;height:100dvh;display:flex;flex-direction:column}
+body.dark{--paper:#181e1c;--ink:#eef3ec;--sub:#bdc8c0;--line:#46514d;--card:#232c29;--chip:#344039;--green:#83d9b0;--blue:#94c7fa;color-scheme:dark}
+body.greek{--accent:var(--blue)}
+header,section,nav,.pair,footer,button,form{display:flex;align-items:center}
+header,footer{padding:7px 16px;gap:12px;border-bottom:1px solid var(--line)}
+strong{font:bold 16px Gentium,serif;letter-spacing:.16em;color:var(--accent)}
+#title{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--sub)}
+section,form{gap:6px}
+button,input,textarea{font:inherit;color:inherit;background:var(--card);border:1px solid var(--line);border-radius:8px;padding:0 11px;min-height:36px}
+button{cursor:pointer;justify-content:center;gap:6px;white-space:nowrap}
+button:hover{border-color:var(--sub)}
+nav button:first-child,.pair button:first-child{border-radius:8px 0 0 8px}
+nav button+button,.pair button+button{border-radius:0 8px 8px 0;border-left:none}
+#la{color:var(--green)}#grc{color:var(--blue)}
+nav [aria-pressed=true]{background:color-mix(in srgb,currentColor 11%,var(--card));box-shadow:inset 0 -3px;font-weight:bold}
+.primary{background:var(--accent);color:var(--card);border-color:var(--accent);font-weight:bold}
+svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linejoin:round;stroke-linecap:round;overflow:visible}
+footer{justify-content:space-between;font-size:13px;color:var(--sub);padding-block:5px}
+#status:before{content:'';display:inline-block;background:var(--dot,#929994);border-radius:50%;width:7px;height:7px;margin-right:8px}
+main{overflow:auto;padding:0 16px;flex:1}
+article{font:var(--size,1.22rem)/1.62 Gentium,serif;margin:auto;max-width:36em;padding:28px 0 30vh;overflow-wrap:anywhere}
+#source{font:13px system-ui;color:var(--sub);margin-bottom:18px}
+#source b{display:inline-block;border-radius:20px;padding:4px 10px;background:var(--chip);color:var(--ink);margin-right:6px}
+#doc p{margin:0 0 .8em;white-space:pre-wrap}
+#doc span{cursor:pointer}
+#doc span:hover,.active{background:#ecbe466b;border-radius:3px}
+aside{border:1px dashed var(--line);padding:12px 14px;border-radius:10px;font:14px/1.5 system-ui;color:var(--sub);margin-top:2em}
+dialog{background:var(--card);color:inherit;border:1px solid var(--line);border-radius:14px;box-shadow:0 10px 32px #15251c30;width:min(540px,96vw);max-height:80dvh;overflow-wrap:anywhere}
+dialog::backdrop{background:#17282020}
+dialog.card{position:fixed;margin:0;width:min(410px,96vw);max-height:48dvh}
+.card::backdrop{background:transparent}
+#close{float:right;font-size:21px}
+h2,h3{font: bold 23px Gentium;color:var(--accent);margin:0 0 10px}
+h3{font-size:21px}
+textarea{width:100%;height:38vh;font:20px Gentium;padding:10px}
+input{flex:1;min-width:0}
+#body>button{margin-top:9px}
+details{border-top:1px solid var(--line);padding:10px 0}
+summary{cursor:pointer;font: bold 20px Gentium;color:var(--accent)}
+small{display:block;color:var(--sub);margin:6px 0}
+@media(max-width:940px){header{flex-wrap:wrap;gap:6px}section{width:100%;justify-content:flex-end}.pair{margin-right:auto}}
+@media(max-width:560px){header,footer{padding-inline:7px}section{gap:3px}button{padding:0 6px;font-size:14px;min-width:32px}#search span,#paste svg,#open svg,#title{display:none}nav{margin-left:auto}dialog.card{width:100%;max-width:100%;border-radius:14px 14px 0 0}}

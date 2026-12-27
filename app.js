@@ -1,0 +1,185 @@
+import samples from './samples.js'
+import {analyze,ready} from './engine.js'
+import {read} from './files.js'
+const $=s=>document.querySelector(s), modal=$('dialog'), panel=$('#body'), reader=$('main')
+const element=(tag,text)=>Object.assign(document.createElement(tag),{textContent:text})
+const action=(text,onclick)=>Object.assign(element('button',text),{onclick})
+const state={la:{},grc:{}}
+let lang,active,request=0,tokens,cache
+function status(msg,color){
+ $('#status').textContent=msg
+ $('#status').style.setProperty('--dot',color)
+}
+ready.then(api=>api?status('LexiconClassicum · Listo','#40905d'):status('Sin conexión con LexiconClassicum · Recarga la página','#ba4337'))
+function display(next,reset=false){
+ if(lang)state[lang].scroll=reader.scrollTop
+ lang=next
+ const item=state[lang],latin=lang==='la'
+ document.body.classList.toggle('greek',!latin)
+ for(const key in state)$('#'+key).setAttribute('aria-pressed',key===lang)
+ $('#title').textContent=item.title||'Texto de ejemplo'
+ $('#source').hidden=$('aside').hidden=!!item.title
+ $('#source span').innerHTML=latin?'César, <i>De bello Gallico</i> I, 1':'Homero, <i>Odisea</i> I, 1-10'
+ const doc=$('#doc')
+ doc.lang=lang
+ doc.replaceChildren()
+ tokens=[]
+ cache=new Map()
+ const text=item.text||samples[lang]
+ let offset=0
+ for(const part of text.split(/\n\n/)){
+  const p=document.createElement('p')
+  let pos=0
+  for(const m of part.matchAll(latin?/[\p{Script=Latin}][\p{Script=Latin}\p{M}]*/gu:/[\p{Script=Greek}][\p{Script=Greek}\p{M}]*[’ʼ']?/gu)){
+   const w=m[0],s=offset+m.index,span=element('span',w)
+   span.dataset.i=tokens.length
+   tokens.push({w,s,e:s+w.length})
+   p.append(part.slice(pos,m.index),span)
+   pos=m.index+w.length
+  }
+  p.append(part.slice(pos))
+  doc.append(p)
+  offset+=part.length+2
+ }
+ $('#count').textContent=tokens.length+' palabras'
+ reader.scrollTop=reset?0:item.scroll||0
+}
+function show(title,card=false){
+ request++
+ modal.classList.toggle('card',card)
+ modal.removeAttribute('style')
+ $('h2').textContent=title
+ panel.replaceChildren()
+ if(!modal.open)modal.showModal()
+ modal.scrollTop=0
+}
+function close(){
+ modal.close()
+ request++
+ active?.classList.remove('active')
+ active=null
+}
+$('#close').onclick=close
+modal.oncancel=close
+modal.onclick=e=>{
+ const r=modal.getBoundingClientRect()
+ if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)close()
+}
+function place(){
+ if(!active)return
+ const r=active.getBoundingClientRect()
+ if(innerWidth<=560){modal.style.inset='auto 0 0';return}
+ modal.style.left=Math.max(8,Math.min(innerWidth-modal.offsetWidth-8,r.left))+'px'
+ modal.style.top=(r.bottom+modal.offsetHeight+12<innerHeight?r.bottom+8:Math.max(5,r.top-modal.offsetHeight-8))+'px'
+}
+window.onresize=place
+const vocab=()=>JSON.parse(localStorage.getItem('words-'+lang)||'{}')
+async function lookup(word,result){
+ const id=++request
+ panel.textContent='Consultando LexiconClassicum…'
+ place()
+ try{
+  const {entries,errors}=await result
+  if(id!==request)return
+  panel.replaceChildren()
+  if(errors.length)panel.append(element('small','Consulta parcial · '+errors.join(', ')))
+  if(!entries.length)panel.append(element('p','Sin análisis para esta forma.'))
+  for(const [i,c] of entries.entries()){
+   const d=document.createElement('details')
+   d.open=i===0
+   d.dataset.lemma=c.lemma
+   d.append(element('summary',c.head||c.lemma))
+   if(c.meaning)d.append(element('p',c.meaning+(c.provisional?' (provisional)':'')))
+   if(c.lexicalNote)d.append(element("small",c.lexicalNote))
+   for(const line of c.lines)d.append(element('div',line.text))
+   d.append(element('small',c.source))
+   const key=word+' · '+c.lemma
+   d.append(action(vocab()[key]?'Quitar de vocabulario':'Guardar en vocabulario',e=>{
+    const v=vocab()
+    if(v[key])delete v[key]
+    else v[key]=c.meaning||c.head
+    localStorage.setItem('words-'+lang,JSON.stringify(v))
+    e.target.textContent=v[key]?'Quitar de vocabulario':'Guardar en vocabulario'
+   }))
+   panel.append(d)
+  }
+ }catch(err){if(id===request)panel.textContent='Error de consulta. '+err.message}
+ place()
+}
+$('#doc').onclick=e=>{
+ if(!e.target.matches('span')||!getSelection().isCollapsed)return
+ active=e.target
+ active.classList.add('active')
+ const i=+active.dataset.i,text=state[lang].text||samples[lang]
+ show(tokens[i].w,true)
+ const start=Math.floor(i/80)*80,map=cache
+ if(!map.has(start))map.set(start,analyze(tokens.slice(start,start+80),text,lang).catch(err=>{map.delete(start);throw err}))
+ lookup(tokens[i].w,map.get(start).then(rows=>rows[i-start]))
+}
+$('#search').onclick=()=>{
+ show('Buscar una palabra')
+ panel.innerHTML='<form><input required type="search" aria-label="Palabra"><button class="primary">Buscar</button></form>'
+ $('input[type=search]').focus()
+ $('form').onsubmit=e=>{
+  e.preventDefault()
+  const w=$('input[type=search]').value.trim()
+  show(w)
+  lookup(w,analyze([{w,s:0,e:w.length}],w,lang).then(r=>r[0]))
+ }
+}
+$('#vocab').onclick=()=>{
+ show('Mi vocabulario')
+ const list=Object.entries(vocab())
+ if(!list.length)panel.textContent='Guarda palabras desde su ficha de análisis.'
+ for(const [k,v] of list)panel.append(element('h3',k),element('p',v))
+ if(list.length)panel.append(action('Descargar TXT',()=>{
+  const a=document.createElement('a')
+  a.href=URL.createObjectURL(new Blob([list.map(x=>x.join('\t')).join('\n')]))
+  a.download='vocabulario-'+lang+'.txt'
+  a.click()
+  setTimeout(()=>URL.revokeObjectURL(a.href),1000)
+ }))
+}
+function replace(text,title){
+ if(!text.trim())throw Error('No se encontró texto seleccionable.')
+ state[lang]={text:text.trim().normalize('NFC').replace(/\r\n?/g,'\n'),title}
+ close()
+ display(lang,true)
+}
+$('#paste').onclick=()=>{
+ show(lang==='la'?'Pegar texto latino':'Pegar texto griego')
+ const box=document.createElement('textarea')
+ box.placeholder='Escribe o pega aquí…'
+ box.spellcheck=false
+ box.lang=lang
+ box.value=state[lang].draft??state[lang].text??''
+ box.oninput=()=>state[lang].draft=box.value
+ const start=action('Leer texto',()=>{if(box.value.trim())replace(box.value,'Texto pegado');else box.focus()})
+ start.className='primary'
+ panel.append(box,start)
+ box.focus()
+}
+$('#open').onclick=()=>$('#file').click()
+$('#file').onchange=async e=>{
+ const file=e.target.files[0]
+ if(!file)return
+ e.target.value=''
+ show('Abriendo archivo…')
+ const id=request
+ try{const text=await read(file);if(id===request)replace(text,file.name)}
+ catch{if(id===request)show('No se pudo leer el archivo. Comprueba el formato y que contenga texto seleccionable.')}
+}
+$('#menu').onclick=()=>{
+ show('Ajustes')
+ panel.append(action('Cambiar tema claro / oscuro',()=>{
+  localStorage.theme=document.body.classList.toggle('dark')?'dark':'light'
+ }),action('Volver al ejemplo',()=>{state[lang]={};close();display(lang,true)}),element('p','Analyticum · Análisis local con LexiconClassicum. La primera consulta descarga los índices del idioma.'))
+}
+for(const [id,n] of [['sm',-1],['big',1]])$('#'+id).onclick=()=>{
+ localStorage.size=Math.min(40,Math.max(14,parseFloat(getComputedStyle($('article')).fontSize)+n))
+ document.body.style.setProperty('--size',localStorage.size+'px')
+}
+if(localStorage.size)document.body.style.setProperty('--size',localStorage.size+'px')
+document.body.classList.toggle('dark',localStorage.theme==='dark'||(!localStorage.theme&&matchMedia('(prefers-color-scheme: dark)').matches))
+for(const key in state)$('#'+key).onclick=()=>{if(key!==lang)display(key)}
+display('la')

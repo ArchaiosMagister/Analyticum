@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="es"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Analyticum · Lector latino y griego</title>
+<link rel="stylesheet" href="style.css">
+<body>
+<header>
+<strong>ANALYTICUM</strong>
+<nav aria-label="Idioma"><button id="la">Latín</button><button id="grc">Griego</button></nav>
+<span id="title"></span>
+<section>
+<div class="pair"><button id="sm" title="Reducir">A−</button><button id="big" title="Ampliar">A+</button></div>
+<button id="vocab" title="Mi vocabulario" aria-label="Mi vocabulario"><svg><path d="M6 3H18V21L12 17L6 21Z"/></svg></button>
+<button id="search" title="Buscar" aria-label="Buscar"><svg><circle cx="10" cy="10" r="7"/><path d="M15 15L21 21"/></svg><span>Buscar</span></button>
+<button id="menu" title="Ajustes" aria-label="Ajustes">•••</button>
+<button id="paste"><svg><path d="M8 5H4V22H20V5H16M8 3H16V7H8Z M8 12H16M8 16H14"/></svg>Pegar</button>
+<button id="open" class="primary"><svg><path d="M3 19V5H10L12 7H21V19Z"/></svg>Abrir</button>
+<input hidden id="file" type="file" accept=".txt,.pdf,.epub,.docx,.html,.htm,.xhtml">
+</section></header>
+<footer><span id="status" role="status"></span><span id="count"></span></footer>
+<main><article>
+<div id="source"><b>Texto de ejemplo</b> <span></span></div>
+<div id="doc"></div>
+<aside>Toca una palabra para consultar su lema, análisis y significado. Usa <b>Pegar</b> para introducir tu texto o <b>Abrir</b> para leer un archivo PDF, ePub, Word, HTML o TXT.</aside>
+</article></main>
+<dialog><button id="close" aria-label="Cerrar">×</button><h2></h2><div id="body"></div></dialog>
+<script src="lib/jszip.min.js"></script><script src="lib/pdf.min.js"></script><script type="module" src="app.js"></script>
+</body></html>
