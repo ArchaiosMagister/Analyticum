@@ -16,13 +16,16 @@ for lang,tree,split in [('la','Latin','test'),('grc','Ancient_Greek','dev'),('gr
  url=f'https://raw.githubusercontent.com/UniversalDependencies/UD_{tree}-Perseus/master/{lang}_perseus-ud-{split}.conllu'
  data=subprocess.check_output(['curl','-fsSL',url]).decode()
  docs=defaultdict(list)
+ offset=int(os.getenv('OFFSET','0'))
  for line in data.splitlines():
   if line.startswith('# newdoc'):doc=line.split()[-1]
   row=line.split('\t')
   if len(row)!=10 or not row[0].isdigit() or row[3]=='PUNCT':continue
   w=unicodedata.normalize('NFC',row[1])
-  if re.fullmatch(r"[^\W\d_]+[’᾽']?",w) and len(docs[doc])<350:docs[doc].append((w,row[2]))
+  if re.fullmatch(r"[^\W\d_]+[’᾽']?",w) and len(docs[doc])<offset+350:docs[doc].append((w,row[2]))
  for doc,pairs in docs.items():
+  pairs=pairs[offset:]
+  if not pairs:continue
   entries=page.evaluate("""async ([language,words])=>{
    const api=await (await import('./cliente.mjs')).lexiconSchool()
    const rows=await api.analyzeWords(words,{language})

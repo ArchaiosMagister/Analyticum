@@ -242,4 +242,32 @@ if(localStorage.size)document.body.style.setProperty('--size',localStorage.size+
 const currentTheme=()=>localStorage.theme||(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light')
 theme(currentTheme())
 for(const key in state)$('#'+key).onclick=()=>{if(key!==lang)display(key)}
-display('la')
+const resumeKey='analyticum-refresh'
+let initial='la'
+try{
+ const saved=JSON.parse(sessionStorage.getItem(resumeKey))
+ if(saved&&['la','grc'].includes(saved.lang)){
+  Object.assign(state,saved.state)
+  initial=saved.lang
+ }
+ sessionStorage.removeItem(resumeKey)
+}catch{}
+display(initial)
+$('#refresh').onclick=async e=>{
+ const button=e.currentTarget
+ button.disabled=true
+ try{
+  status('Actualizando…','#929994')
+  const response=await fetch('./',{cache:'reload'})
+  if(!response.ok)throw Error()
+  await response.text()
+  const check=await fetch('/LexiconClassicum/engine-v1.json',{cache:'no-store'})
+  if(!check.ok||!(await check.json()).revision)throw Error()
+  state[lang].scroll=reader.scrollTop
+  sessionStorage.setItem(resumeKey,JSON.stringify({lang,state}))
+  location.reload()
+ }catch(err){
+  button.disabled=false
+  status(err.name==='QuotaExceededError'?'Texto demasiado grande para conservarlo al actualizar.':'No se pudo actualizar. Comprueba la conexión.','#ba4337')
+ }
+}

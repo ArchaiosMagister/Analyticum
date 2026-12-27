@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+ <title>Analyticum</title>
+ <defs>
+  <linearGradient id="stone" x2="0.85" y2="1">
+   <stop stop-color="#278166"/><stop offset="1" stop-color="#103f39"/>
+  </linearGradient>
+  <linearGradient id="sea" x1="0" y1="1" x2="1" y2="0">
+   <stop stop-color="#15375b"/><stop offset="1" stop-color="#3879ac"/>
+  </linearGradient>
+  <clipPath id="shape"><rect width="512" height="512" rx="106"/></clipPath>
+ </defs>
+ <g clip-path="url(#shape)">
+  <rect width="512" height="512" fill="url(#stone)"/>
+  <path fill="url(#sea)" d="M256 0H512V512H256Z"/>
+  <g fill="#fff9e8">
+   <path fill-rule="evenodd" d="M248 80H268L363 310Q368 322 393 324V337H270V324Q308 322 301 305L282 255H195L176 306Q170 322 208 324V337H116V324Q140 322 148 304ZM204 231H273L239 141Z"/>
+   <path d="M93 355Q179 343 250 379V423Q182 383 93 389ZM419 355Q333 343 262 379V423Q330 383 419 389Z"/>
+  </g>
+  <path fill="none" stroke="#e5c27c" stroke-width="8" d="M94 407Q180 401 238 437M418 407Q332 401 274 437"/>
+ </g>
+</svg>

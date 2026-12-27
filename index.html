@@ -1,10 +1,14 @@
 <!doctype html>
 <html lang="es"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Analyticum · Lector latino y griego</title>
+<link rel="icon" href="icons/analyticum.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icons/icon-180.png">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#15594e">
 <link rel="stylesheet" href="style.css">
 <body>
 <header>
-<strong>ANALYTICUM</strong>
+<img src="icons/analyticum.svg" alt="" width="27" height="27"><strong>ANALYTICUM</strong>
 <nav aria-label="Idioma"><button id="la">Latín</button><button id="grc">Griego</button></nav>
 <span id="title"></span>
 <section>
@@ -17,7 +21,7 @@
 <button id="open" class="primary"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 19V5H10L12 7H21V19Z"/></svg>Abrir</button>
 <input hidden id="file" type="file" accept=".txt,.pdf,.epub,.docx,.html,.htm,.xhtml">
 </section></header>
-<footer><span id="status" role="status">Cargando LexiconClassicum…</span><span id="count"></span></footer>
+<footer><span id="status" role="status">Cargando LexiconClassicum…</span><span id="count"></span><button id="refresh" title="Actualizar la web y el motor" aria-label="Actualizar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 5V11H14M20 11A8 8 0 1 0 19 16"/></svg><span>Actualizar</span></button></footer>
 <main><article>
 <div id="source"><b>Texto de ejemplo</b> <span></span></div>
 <div id="doc"></div>
