@@ -15,3 +15,11 @@ test('un caso no determina género ni número',()=>{
  assert.deepEqual(selectedParts(row,{morpho:'dativo femenino singular'}),[])
  assert.deepEqual(selectedParts(row,null),[])
 })
+import {completeHint} from '../display.js'
+test('recupera el género fijo del sustantivo sin inventar uno ambiguo',()=>{
+ const rows=[{text:'sustantivo, urbs, urbis, acusativo, femenino, singular'}]
+ const hint={morpho:'acusativo singular'}
+ assert.equal(completeHint(rows,hint).morpho,'acusativo singular femenino')
+ rows.push({text:'sustantivo, acusativo, masculino, singular'})
+ assert.equal(completeHint(rows,hint).morpho,hint.morpho)
+})

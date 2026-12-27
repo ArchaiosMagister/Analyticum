@@ -1,4 +1,4 @@
-import {ligatures,selectedParts} from './display.js'
+import {ligatures,selectedParts,completeHint} from './display.js'
 import library from './library.js'
 import {compact} from './readings.js'
 const samples={la:library.la[0][2],grc:library.grc[0][2]}
@@ -104,7 +104,7 @@ async function lookup(word,result){
    const d=document.createElement('details')
    d.open=i===0
    d.dataset.lemma=c.lemma
-   const chosen=hint?.lid===c.lid?hint:null
+   const chosen=hint?.lid===c.lid?completeHint(c.lines,hint):null
    const head=element('summary',spelling(c.head||c.lemma))
    if(chosen){
     head.className='chosen'

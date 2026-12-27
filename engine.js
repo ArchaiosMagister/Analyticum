@@ -1,3 +1,4 @@
+import {agree} from './agreement.js'
 import {expandLatin} from './display.js'
 import {lexiconSchool} from './cliente.mjs'
 export const ready=lexiconSchool()
@@ -27,8 +28,8 @@ export async function analyze(tokens,text,language){
   const token=raw.find(t=>t.s===h.start)
   if(token?.cands[0]?.lid===h.lid)hints.set(h.start,{...h,tentative:true})
  }
- return raw.map(t=>{
-  const hint=hints.get(t.s),id=hint?.lid
+ return raw.map((t,i)=>{
+  const hint=agree(raw,i,text,hints.get(t.s)),id=hint?.lid
   if(id!=null)t.cands.sort((a,b)=>Number(b.lid===id)-Number(a.lid===id))
   return {hint,entries:t.cands,errors:rows[t.i].errors}
  })

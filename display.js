@@ -33,3 +33,19 @@ export function selectedParts(text,hint){
  }
  return chosen
 }
+
+// Some noun analyses carry gender only in the school entry, not in the
+// raw inflection. Complete the selection only with unanimous features.
+export function completeHint(lines,hint){
+ if(!hint)return hint
+ const matches=lines.filter(line=>selectedParts(line.text,hint).length)
+ if(!matches.length)return hint
+ let morpho=hint.morpho||''
+ for(const pattern of [/\b(?:masculino|femenino|neutro)\b/gu,/\b(?:singular|plural|dual)\b/gu]){
+  if(morpho.match(pattern))continue
+  const options=matches.map(line=>line.text.match(pattern)||[])
+  const value=options[0][0]
+  if(value&&options.every(a=>a.length===1&&a[0]===value))morpho+=' '+value
+ }
+ return {...hint,morpho}
+}
