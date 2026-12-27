@@ -25,3 +25,11 @@ Doce fragmentos y 88 palabras, seis pasajes por lengua. El archivo [tests/check.
 Entre todas las alternativas se encontraron 88 de 88 lemas en Analyticum y 87 en Genuensis. En Horacio, ambos priorizan *parvus* para *minimum*. La clave usa el adverbio *minimum*. Para Catulo se ha elegido el lema defectivo *odi*, que Collatinus indexa bajo *odio*. Estas convenciones afectan a las cifras. Las mejoras se ajustaron tras ver los errores de estos textos. Esta muestra pequeña sirve para probar regresiones y no estima el rendimiento en textos inéditos.
 
 Para comprobar importaciones y cambio de idioma, ejecutar `python tests/files.py` con python-docx y reportlab además de Playwright.
+
+## Biblioteca y lecturas agrupadas
+
+El botón de libro abre seis fragmentos por idioma, incluidos los ejemplos iniciales. En Ajustes se elige entre claro, oscuro y OLED con fondo negro puro. Las fichas agrupan casos si comparten los mismos géneros, número y demás rasgos. Al desplegar «Ver las lecturas» se recuperan los análisis individuales.
+
+Para medir cobertura, `python tests/coverage.py` consulta las 382 palabras latinas y las 278 griegas, incluidas las repeticiones. Muestra las formas sin entrada y las que carecen de líneas de análisis. El ensayo inicial dejó sin analizar *adspirate* de Ovidio. Se incorporó la consulta de la grafía *aspirate* en LexiconClassicum. La revisión manual también detectó el plural elidido *ἄλγε᾽* de la Ilíada. Tener análisis no garantiza que sea el correcto en contexto.
+
+Con `node --test tests/readings.test.mjs` se comprueba la agrupación y con `python tests/reader.py` se prueban la biblioteca, el tema OLED y las fichas de *institutis* y *oppidum*.

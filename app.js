@@ -1,4 +1,6 @@
-import samples from './samples.js'
+import library from './library.js'
+import {compact} from './readings.js'
+const samples={la:library.la[0][2],grc:library.grc[0][2]}
 import {analyze,ready} from './engine.js'
 import {read} from './files.js'
 const $=s=>document.querySelector(s), modal=$('dialog'), panel=$('#body'), reader=$('main')
@@ -18,8 +20,11 @@ function display(next,reset=false){
  document.body.classList.toggle('greek',!latin)
  for(const key in state)$('#'+key).setAttribute('aria-pressed',key===lang)
  $('#title').textContent=item.title||'Texto de ejemplo'
- $('#source').hidden=$('aside').hidden=!!item.title
+ $('aside').hidden=!!item.title
+ $('#source').hidden=!!item.title&&!item.book
+ $('#source b').textContent=item.book?'Biblioteca':'Texto de ejemplo'
  $('#source span').innerHTML=latin?'César, <i>De bello Gallico</i> I, 1':'Homero, <i>Odisea</i> I, 1-10'
+ if(item.book)$('#source span').textContent=item.title
  const doc=$('#doc')
  doc.lang=lang
  doc.replaceChildren()
@@ -91,7 +96,15 @@ async function lookup(word,result){
    d.append(element('summary',c.head||c.lemma))
    if(c.meaning)d.append(element('p',c.meaning+(c.provisional?' (provisional)':'')))
    if(c.lexicalNote)d.append(element("small",c.lexicalNote))
-   for(const line of c.lines)d.append(element('div',line.text))
+   const summaries=compact(c.lines)
+   for(const text of summaries)d.append(element('div',text))
+   if(summaries.length<c.lines.length){
+    const full=document.createElement('details')
+    full.className='full'
+    full.append(element('summary','Ver las '+c.lines.length+' lecturas'))
+    for(const line of c.lines)full.append(element('div',line.text))
+    d.append(full)
+   }
    d.append(element('small',c.source))
    const key=word+' · '+c.lemma
    d.append(action(vocab()[key]?'Quitar de vocabulario':'Guardar en vocabulario',e=>{
@@ -169,17 +182,44 @@ $('#file').onchange=async e=>{
  try{const text=await read(file);if(id===request)replace(text,file.name)}
  catch{if(id===request)show('No se pudo leer el archivo. Comprueba el formato y que contenga texto seleccionable.')}
 }
+$('#library').onclick=()=>{
+ show(lang==='la'?'Biblioteca latina':'Biblioteca griega')
+ for(const [author,title,text] of library[lang]){
+  const button=action('',()=>{
+   state[lang]={title:author+' · '+title,text:text.normalize('NFC'),book:true}
+   close()
+   display(lang,true)
+  })
+  button.className='book'
+  button.append(element('b',author),element('span',title))
+  panel.append(button)
+ }
+}
+function theme(value){
+ document.body.classList.toggle('dark',value!=='light')
+ document.body.classList.toggle('oled',value==='oled')
+}
 $('#menu').onclick=()=>{
  show('Ajustes')
- panel.append(action('Cambiar tema claro / oscuro',()=>{
-  localStorage.theme=document.body.classList.toggle('dark')?'dark':'light'
- }),action('Volver al ejemplo',()=>{state[lang]={};close();display(lang,true)}),element('p','Analyticum · Análisis local con LexiconClassicum. La primera consulta descarga los índices del idioma.'))
+ const options=element('section','')
+ options.className='themes'
+ for(const [id,label] of [['light','Claro'],['dark','Oscuro'],['oled','OLED']]){
+  const button=action(label,()=>{
+   localStorage.theme=id
+   theme(id)
+   for(const choice of options.children)choice.setAttribute('aria-pressed',choice===button)
+  })
+  button.setAttribute('aria-pressed',id===currentTheme())
+  options.append(button)
+ }
+ panel.append(element('p','Tema de lectura'),options,action('Volver al ejemplo',()=>{state[lang]={};close();display(lang,true)}),element('p','Analyticum · Análisis local con LexiconClassicum. La primera consulta descarga los índices del idioma.'))
 }
 for(const [id,n] of [['sm',-1],['big',1]])$('#'+id).onclick=()=>{
  localStorage.size=Math.min(40,Math.max(14,parseFloat(getComputedStyle($('article')).fontSize)+n))
  document.body.style.setProperty('--size',localStorage.size+'px')
 }
 if(localStorage.size)document.body.style.setProperty('--size',localStorage.size+'px')
-document.body.classList.toggle('dark',localStorage.theme==='dark'||(!localStorage.theme&&matchMedia('(prefers-color-scheme: dark)').matches))
+const currentTheme=()=>localStorage.theme||(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light')
+theme(currentTheme())
 for(const key in state)$('#'+key).onclick=()=>{if(key!==lang)display(key)}
 display('la')

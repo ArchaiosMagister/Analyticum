@@ -60,7 +60,7 @@ for l,t,g in cases:
  for span in page.locator('#doc span').all():
   span.click()
   page.wait_for_function("!document.querySelector('#body').textContent.includes('Consultando')",timeout=120000)
-  ours.append(page.locator('details').evaluate_all('ds=>ds.map(d=>d.dataset.lemma)'))
+  ours.append(page.locator('details[data-lemma]').evaluate_all('ds=>ds.map(d=>d.dataset.lemma)'))
   if not ours[-1]:print(page.inner_text('#body'))
   page.click('#close')
  print(t,ours)

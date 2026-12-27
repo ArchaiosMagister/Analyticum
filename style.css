@@ -42,3 +42,15 @@ summary{cursor:pointer;font: bold 20px Gentium;color:var(--accent)}
 small{display:block;color:var(--sub);margin:6px 0}
 @media(max-width:940px){header{flex-wrap:wrap;gap:6px}section{width:100%;justify-content:flex-end}.pair{margin-right:auto}}
 @media(max-width:560px){header,footer{padding-inline:7px}section{gap:3px}button{padding:0 6px;font-size:14px;min-width:32px}#search span,#paste svg,#open svg,#title{display:none}nav{margin-left:auto}dialog.card{width:100%;max-width:100%;border-radius:14px 14px 0 0}}
+body.oled{--paper:#000;--card:#000;--ink:#eee;--sub:#bcbcbc;--chip:#141414;--line:#393939}
+.themes{justify-content:flex-start}
+.themes [aria-pressed=true]{background:var(--accent);color:var(--card)}
+.book{width:100%;justify-content:space-between;text-align:left;white-space:normal;padding:12px}
+.book b{color:var(--accent)}
+.book span{text-align:right}
+.full{margin-top:8px;padding:5px 0;border:0}
+.full summary{font:14px system-ui}
+.full div{margin-top:8px}
+@media(max-width:1110px){#library span{display:none}}
+@media(min-width:941px) and (max-width:1010px){#search span{display:none}}
+@media(max-width:390px){section button{padding-inline:4px;min-width:28px}section{gap:2px}}
